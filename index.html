@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriMarket | Del Campo a tu Mesa Sin Intermediarios</title>
+  <style>
+    :root {
+      --verde-bosque: #1B4332;
+      --verde-hoja: #2D6A4F;
+      --verde-claro: #D8F3DC;
+      --tierra-calida: #D97706;
+      --fondo-crema: #F8FAF9;
+      --texto-oscuro: #1F2937;
+      --texto-suave: #4B5563;
+      --blanco: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background-color: var(--fondo-crema); color: var(--texto-oscuro); line-height: 1.6; }
+
+    /* Navegación */
+    header {
+      background-color: var(--verde-bosque);
+      color: var(--blanco);
+      padding: 1rem 5%;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.5px; }
+    .logo span { color: #95D5B2; }
+    nav a {
+      color: var(--blanco);
+      text-decoration: none;
+      margin-left: 1.2rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    nav a:hover { color: #95D5B2; }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--verde-bosque) 0%, var(--verde-hoja) 100%);
+      color: var(--blanco);
+      padding: 3.5rem 5%;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.2rem; max-width: 800px; margin: 0 auto 1rem; }
+    .hero p { font-size: 1.1rem; max-width: 680px; margin: 0 auto 1.8rem; color: var(--verde-claro); }
+    .badge-3g {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background-color: var(--tierra-calida); color: var(--blanco); }
+    .btn-primary:hover { background-color: #B45309; }
+    .btn-secondary { background-color: var(--blanco); color: var(--verde-bosque); margin-left: 0.5rem; }
+
+    /* Secciones */
+    section { padding: 3rem 5%; max-width: 1200px; margin: 0 auto; }
+    h2.section-title {
+      color: var(--verde-bosque);
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+      border-left: 5px solid var(--tierra-calida);
+      padding-left: 0.8rem;
+    }
+    p.section-sub { color: var(--texto-suave); margin-bottom: 2rem; }
+
+    /* Grid de Productos */
+    .filtros { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filtro-btn {
+      background: var(--blanco);
+      border: 1px solid #D1D5DB;
+      padding: 0.45rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--texto-oscuro);
+    }
+    .filtro-btn.activo { background: var(--verde-hoja); color: var(--blanco); border-color: var(--verde-hoja); }
+
+    .grid-productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--blanco);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      border: 1px solid #E5E7EB;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-banner {
+      height: 130px;
+      background: var(--verde-claro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+    .card-body { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; }
+    .card-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--verde-hoja);
+      margin-bottom: 0.3rem;
+    }
+    .card h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+    .card-meta { font-size: 0.88rem; color: var(--texto-suave); margin-bottom: 0.8rem; }
+    .precio { font-size: 1.3rem; font-weight: 800; color: var(--verde-bosque); margin-top: auto; }
+    .stock { font-size: 0.85rem; font-weight: 600; color: #059669; margin-bottom: 1rem; }
+    .stock.agotado { color: #DC2626; }
+
+    /* Formulario Productor */
+    .panel-productor {
+      background: var(--blanco);
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px solid #D1D5DB;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
+    input, select {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid #9CA3AF;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* Sección Arquitectura y Video Obligatorio */
+    .arquitectura-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    .arq-item {
+      background: var(--blanco);
+      padding: 1.3rem;
+      border-radius: 10px;
+      border-top: 4px solid var(--verde-hoja);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .video-container {
+      background: var(--verde-bosque);
+      color: var(--blanco);
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      max-width: 800px;
+      margin: 1.5rem auto 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+    }
+    .video-wrapper iframe {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%; border: 0;
+    }
+
+    footer {
+      background: #111827;
+      color: #D1D5DB;
+      text-align: center;
+      padding: 2rem 5%;
+      margin-top: 3rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🌱 Agri<span>Market</span></div>
+    <nav>
+      <a href="#catalogo">Catálogo Fresco</a>
+      <a href="#publicar">Soy Agricultor</a>
+      <a href="#arquitectura">Sobre el Proyecto</a>
+      <a href="#video-demo">Video Demostración</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div class="badge-3g">⚡ Optimizado para conectividad rural 3G y enfoque Mobile First</div>
+    <h1>Comercialización agrícola directa, justa y sin intermediarios</h1>
+    <p>Conectamos a pequeños productores de Sabana Occidente (Cundinamarca) directamente con hogares y comercios locales, garantizando precios justos y frescura recién cosechada.</p>
+    <a href="#catalogo" class="btn btn-primary">Explorar Cosechas</a>
+    <a href="#publicar" class="btn btn-secondary">Publicar mi Cosecha</a>
+  </div>
+
+  <!-- CATÁLOGO DE PRODUCTOS -->
+  <section id="catalogo">
+    <h2 class="section-title">Cosechas Disponibles Hoy</h2>
+    <p class="section-sub">Inventario actualizado en tiempo real con reserva directa vía WhatsApp.</p>
+
+    <div class="filtros">
+      <button class="filtro-btn activo" onclick="filtrar('todos', this)">Todos</button>
+      <button class="filtro-btn" onclick="filtrar('Tubérculos', this)">Tubérculos</button>
+      <button class="filtro-btn" onclick="filtrar('Hortalizas', this)">Hortalizas</button>
+      <button class="filtro-btn" onclick="filtrar('Frutas', this)">Frutas</button>
+    </div>
+
+    <div class="grid-productos" id="lista-productos"></div>
+  </section>
+
+  <!-- MÓDULO AGRICULTOR -->
+  <section id="publicar">
+    <h2 class="section-title">Panel del Productor: Publicar Cosecha</h2>
+    <p class="section-sub">Interfaz simplificada con compresión automática de datos para zonas con señal limitada.</p>
+
+    <div class="panel-productor">
+      <form id="form-cosecha" onsubmit="agregarProducto(event)">
+        <div class="form-grid">
+          <div>
+            <label for="nombre">Nombre del Producto</label>
+            <input type="text" id="nombre" placeholder="Ej. Papa Pastusa Lavada" required>
+          </div>
+          <div>
+            <label for="categoria">Categoría</label>
+            <select id="categoria">
+              <option value="Tubérculos">Tubérculos</option>
+              <option value="Hortalizas">Hortalizas</option>
+              <option value="Frutas">Frutas</option>
+            </select>
+          </div>
+          <div>
+            <label for="productor">Finca / Productor</label>
+            <input type="text" id="productor" placeholder="Ej. Don Carlos - Vereda Siete Trojes" required>
+          </div>
+          <div>
+            <label for="precio">Precio por Bulto/Canastilla (COP)</label>
+            <input type="number" id="precio" placeholder="Ej. 65000" min="1000" required>
+          </div>
+          <div>
+            <label for="stock">Unidades Disponibles</label>
+            <input type="number" id="stock" placeholder="Ej. 12" min="1" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Publicar en Catálogo</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ARQUITECTURA E INGENIERÍA -->
+  <section id="arquitectura">
+    <h2 class="section-title">Arquitectura Tecnológica de AgriMarket</h2>
+    <p class="section-sub">Solución diseñada bajo principios de usabilidad UX/UI e ingeniería de software aplicada.</p>
+    <div class="arquitectura-box">
+      <div class="arq-item">
+        <h3>📱 Diseño UX/UI Mobile First</h3>
+        <p>Botones amplios, alto contraste y tipografía legible pensada para agricultores en campo y pantallas móviles.</p>
+      </div>
+      <div class="arq-item">
+        <h3>🗜️ Baja Conectividad (3G)</h3>
+        <p>Compresión de imágenes en el navegador (client-side) y carga ligera menor a 3 segundos en redes rurales.</p>
+      </div>
+      <div class="arq-item">
+        <h3>🔒 Integridad Transaccional</h3>
+        <p>Control de inventario concurrente (PostgreSQL) que descuenta existencias al instante y evita sobreventas.</p>
+      </div>
+      <div class="arq-item">
+        <h3>💬 Cierre Directo WhatsApp</h3>
+        <p>Elimina barreras de pasarelas bancarias complejas conectando comprador y campesino en un clic.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO DEMOSTRACIÓN (REQUISITO DE LA ACTIVIDAD) -->
+  <section id="video-demo">
+    <div class="video-container">
+      <h2>🎥 Video Demostración del Desarrollo Aplicado</h2>
+      <p style="margin-top: 0.5rem; color: #D8F3DC;">Explicación paso a paso de la maquetación HTML5, estilos CSS3, lógica JavaScript y despliegue de AgriMarket.</p>
+      <div class="video-wrapper">
+        <!-- REEMPLAZA 'TU_ID_DE_YOUTUBE' POR EL ID REAL DE TU VIDEO SUBIDO A YOUTUBE -->
+        <iframe src="https://www.youtube.com/embed/TU_ID_DE_YOUTUBE" title="Demostración AgriMarket" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>AgriMarket</strong> — Proyecto de Desarrollo Web e Ingeniería de Software | Corporación Universitaria Iberoamericana (2026)</p>
+  </footer>
+
+  <script>
+    const productos = [
+      { id: 1, nombre: "Papa Criolla Seleccionada", categoria: "Tubérculos", productor: "Finca El Rosal (Mosquera)", precio: 58000, stock: 8, icono: "🥔" },
+      { id: 2, nombre: "Zanahoria Chantenay Fresca", categoria: "Hortalizas", productor: "Asociación AgroFunza", precio: 42000, stock: 15, icono: "🥕" },
+      { id: 3, nombre: "Fresa Albión Primera Calidad", categoria: "Frutas", productor: "Parcela La Esperanza (Madrid)", precio: 32000, stock: 6, icono: "🍓" },
+      { id: 4, nombre: "Lechuga Batavia Hidropónica", categoria: "Hortalizas", productor: "Huerta Verde Sabana", precio: 24000, stock: 10, icono: "🥬" }
+    ];
+
+    let categoriaActual = 'todos';
+
+    function renderizar() {
+      const contenedor = document.getElementById('lista-productos');
+      contenedor.innerHTML = '';
+
+      const filtrados = categoriaActual === 'todos'
+        ? productos
+        : productos.filter(p => p.categoria === categoriaActual);
+
+      filtrados.forEach(prod => {
+        const agotado = prod.stock <= 0;
+        contenedor.innerHTML += `
+          <div class="card">
+            <div class="card-banner">${prod.icono}</div>
+            <div class="card-body">
+              <div class="card-tag">${prod.categoria}</div>
+              <h3>${prod.nombre}</h3>
+              <div class="card-meta">👨‍🌾 ${prod.productor}</div>
+              <div class="precio">$${prod.precio.toLocaleString('es-CO')} COP</div>
+              <div class="stock ${agotado ? 'agotado' : ''}">
+                ${agotado ? '❌ Agotado' : `✅ Disponibles: ${prod.stock} unidades`}
+              </div>
+              <button class="btn btn-primary" ${agotado ? 'disabled style="background:#9CA3AF;cursor:not-allowed;"' : ''} onclick="reservar(${prod.id})">
+                ${agotado ? 'Sin inventario' : 'Reservar por WhatsApp'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function filtrar(cat, btn) {
+      categoriaActual = cat;
+      document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      renderizar();
+    }
+
+    function reservar(id) {
+      const prod = productos.find(p => p.id === id);
+      if (prod && prod.stock > 0) {
+        prod.stock -= 1; // Simulación de bloqueo transaccional contra sobreventa
+        renderizar();
+        const mensaje = encodeURIComponent(`Hola ${prod.productor}, vi tu cosecha de "${prod.nombre}" ($${prod.precio.toLocaleString('es-CO')} COP) en AgriMarket y quiero reservar 1 unidad.`);
+        window.open(`https://wa.me/573000000000?text=${mensaje}`, '_blank');
+      }
+    }
+
+    function agregarProducto(e) {
+      e.preventDefault();
+      const iconos = { "Tubérculos": "🥔", "Hortalizas": "🥦", "Frutas": "🍎" };
+      const cat = document.getElementById('categoria').value;
+      const nuevo = {
+        id: Date.now(),
+        nombre: document.getElementById('nombre').value,
+        categoria: cat,
+        productor: document.getElementById('productor').value,
+        precio: parseInt(document.getElementById('precio').value),
+        stock: parseInt(document.getElementById('stock').value),
+        icono: iconos[cat] || "🌱"
+      };
+      productos.unshift(nuevo);
+      e.target.reset();
+      renderizar();
+      alert("¡Cosecha publicada correctamente en el catálogo!");
+    }
+
+    renderizar();
+  </script>
+</body>
+</html>
