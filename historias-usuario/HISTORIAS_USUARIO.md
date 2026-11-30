@@ -1,0 +1,9 @@
+# Historias de Usuario — Proyecto AgriMarket
+
+| ID | Historia de Usuario | Criterios de Aceptación / Implementación |
+| :--- | :--- | :--- |
+| **HU-01** | **Como** consumidor local, **quiero** filtrar las cosechas disponibles por categoría (tubérculos, hortalizas, frutas) **para** encontrar rápido los alimentos frescos que necesito. | Al pulsar un botón de categoría se actualiza el catálogo sin recargar la página y resalta el filtro activo. |
+| **HU-02** | **Como** pequeño productor agrícola, **quiero** publicar mis cosechas con nombre, finca, precio y cantidad disponible **para** ofrecer mis productos directamente sin intermediarios. | El formulario valida campos obligatorios y agrega el nuevo producto al inicio del catálogo en tiempo real. |
+| **HU-03** | **Como** comprador o agricultor, **quiero** que el sistema descuente automáticamente una unidad del inventario al reservar **para** evitar sobreventas cuando haya poca disponibilidad. | Al hacer clic en reservar, el contador baja en 1; si llega a 0, el botón se deshabilita y marca *Agotado*. |
+| **HU-04** | **Como** comprador, **quiero** iniciar contacto directo por WhatsApp con los datos precargados del producto y el productor **para** coordinar el pago y la entrega de forma sencilla. | Al reservar se abre WhatsApp Web o la app móvil con un mensaje estructurado que incluye producto, finca y precio. |
+| **HU-05** | **Como** usuario rural con conectividad limitada, **quiero** visualizar la arquitectura del sistema y el video demostrativo en una interfaz ligera **para** comprender el funcionamiento desde cualquier móvil. | Diseño *Mobile First* con paleta agrícola, carga rápida y reproductor de YouTube integrado en la sección final. |
