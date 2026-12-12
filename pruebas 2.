@@ -1,0 +1,20 @@
+Participante y Perfil, Escenario / Tarea Evaluada, Observaciones y Dificultades Encontradas y Mejora Implementada en el MVP
+
+Participante 1 
+Erika Bernal, Mosquera,  31 años
+Filtrar hortalizas, revisar origen y reservar una unidad por WhatsApp.
+Al probar la primera versión, el enlace de WhatsApp no funcionaba correctamente
+Se vinculó cada cosecha con el número real de WhatsApp del productor, mostrándose visiblemente en la tarjeta y en el enlace wa.me.
+
+Participante 2 
+Carlos Benavides, productor, 54 años
+Publicar una cosecha nueva desde el celular adjuntando una foto.
+El formulario inicial solo mostraba un ícono genérico y no permitía subir fotos reales de sus productos ni especificar si vendía por bulto o kilo.
+Se agregó el selector de archivo con vista previa comprimida y el campo desplegable de Unidad de venta Bulto, Canastilla, Kg, Arroba).
+
+Participante 3 
+Ana Albarracin, Funza, 24 años
+Verificar disponibilidad de productos y reservar el último disponible.
+Solicitó confirmar visualmente cuando un producto se agota para no escribir por WhatsApp innecesariamente.
+Se mantuvo el descuento inmediato de inventario y el cambio visual a "❌ Agotado" con botón deshabilitado al llegar a cero unidades.
+
