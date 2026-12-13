@@ -137,9 +137,13 @@
       background-color: transparent;
       color: var(--verde-bosque);
       border: 1px solid var(--verde-bosque);
-      padding: 0.4rem 0.85rem;
+      padding: 0.45rem 0.9rem;
       font-size: 0.85rem;
       border-radius: 8px;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--verde-claro);
     }
 
     section {
@@ -169,10 +173,18 @@
       margin-bottom: 1.5rem;
     }
 
+    .barra-controles {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
     .filtros {
       display: flex;
       gap: 0.6rem;
-      margin-bottom: 1.5rem;
       flex-wrap: wrap;
     }
 
@@ -190,6 +202,18 @@
       background: var(--verde-hoja);
       color: var(--blanco);
       border-color: var(--verde-hoja);
+    }
+
+    .buscador-wrap {
+      flex: 1;
+      min-width: 230px;
+      max-width: 340px;
+    }
+
+    .estado-sync {
+      font-size: 0.82rem;
+      color: var(--texto-suave);
+      margin-bottom: 1rem;
     }
 
     .grid-productos {
@@ -280,6 +304,16 @@
 
     .stock.agotado {
       color: #DC2626;
+    }
+
+    .mensaje-vacio {
+      grid-column: 1 / -1;
+      background: var(--blanco);
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px dashed #9CA3AF;
+      color: var(--texto-suave);
     }
 
     .panel-productor {
@@ -414,12 +448,21 @@
       <button type="button" class="btn btn-reset" onclick="restablecerCatalogo()">Restablecer catálogo inicial</button>
     </div>
 
-    <div class="filtros">
-      <button type="button" class="filtro-btn activo" onclick="filtrar('todos', this)">Todos</button>
-      <button type="button" class="filtro-btn" onclick="filtrar('Tubérculos', this)">Tubérculos</button>
-      <button type="button" class="filtro-btn" onclick="filtrar('Hortalizas', this)">Hortalizas</button>
-      <button type="button" class="filtro-btn" onclick="filtrar('Frutas', this)">Frutas</button>
+    <div class="barra-controles">
+      <div class="filtros">
+        <button type="button" class="filtro-btn activo" onclick="filtrar('todos', this)">Todos</button>
+        <button type="button" class="filtro-btn" onclick="filtrar('Tubérculos', this)">Tubérculos</button>
+        <button type="button" class="filtro-btn" onclick="filtrar('Hortalizas', this)">Hortalizas</button>
+        <button type="button" class="filtro-btn" onclick="filtrar('Frutas', this)">Frutas</button>
+      </div>
+
+      <div class="buscador-wrap">
+        <label for="buscador" style="position:absolute;left:-9999px;">Buscar cosecha o finca</label>
+        <input type="search" id="buscador" placeholder="🔍 Buscar producto, finca o municipio..." oninput="actualizarBusqueda(this.value)">
+      </div>
     </div>
+
+    <div class="estado-sync" id="estado-sync">☁️ Conectando con la nube...</div>
 
     <div class="grid-productos" id="lista-productos"></div>
   </section>
@@ -486,7 +529,7 @@
 
   <section id="arquitectura">
     <h2 class="section-title">Arquitectura Tecnológica de AgriMarket</h2>
-    <p class="section-sub">Solución diseñada bajo principios de usabilidad UX/UI e ingeniería de software aplicada.</p>
+    <p class="section-sub">Solución diseñada bajo principios de usabilidad UX/UI, metodologías ágiles e ingeniería de software aplicada.</p>
     <div class="arquitectura-box">
       <div class="arq-item">
         <h3>📱 Diseño UX/UI Mobile First</h3>
@@ -498,7 +541,7 @@
       </div>
       <div class="arq-item">
         <h3>🔒 Control de Inventario</h3>
-        <p>Descuento inmediato de unidades al reservar y persistencia local para evitar sobreventas en la sesión.</p>
+        <p>Descuento inmediato de unidades al reservar y sincronización para evitar sobreventas.</p>
       </div>
       <div class="arq-item">
         <h3>💬 Cierre Directo WhatsApp</h3>
@@ -523,6 +566,12 @@
 
   <script>
     const STORAGE_KEY = 'agrimarket_productos_v1';
+
+    const CLOUD_CONFIG = {
+      enabled: true,
+      binId: '6b1dfefc9ae09061bbaac561',
+      masterKey: '$2a$10$9VYFeXSRahkVZflm9nPMau7G1XaQu8ImfO.MQOFfDukEdSyIUwXfG'
+    };
 
     const productosIniciales = [
       {
@@ -575,11 +624,17 @@
       }
     ];
 
-    let productos = cargarProductos();
+    let productos = cargarProductosLocales();
     let categoriaActual = 'todos';
+    let textoBusqueda = '';
     let imagenSeleccionadaDataUrl = "";
 
-    function cargarProductos() {
+    function actualizarEstadoSync(texto) {
+      const el = document.getElementById('estado-sync');
+      if (el) el.textContent = texto;
+    }
+
+    function cargarProductosLocales() {
       try {
         const guardado = localStorage.getItem(STORAGE_KEY);
         if (guardado) {
@@ -592,7 +647,7 @@
       return productosIniciales.map(p => ({ ...p }));
     }
 
-    function guardarProductos() {
+    function guardarProductosLocales() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(productos));
       } catch (err) {
@@ -600,10 +655,61 @@
       }
     }
 
-    function restablecerCatalogo() {
+    async function sincronizarNubeGet() {
+      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.binId || !CLOUD_CONFIG.masterKey) return;
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${CLOUD_CONFIG.binId}/latest`, {
+          headers: { 'X-Master-Key': CLOUD_CONFIG.masterKey }
+        });
+        if (!res.ok) throw new Error('Error al consultar nube');
+        const data = await res.json();
+        if (Array.isArray(data?.record?.productos) && data.record.productos.length > 0) {
+          productos = data.record.productos;
+          guardarProductosLocales();
+          renderizar();
+          actualizarEstadoSync("☁️ Sincronizado con la nube.");
+        } else {
+          productos = productosIniciales.map(p => ({ ...p }));
+          guardarProductosLocales();
+          renderizar();
+          await sincronizarNubePut();
+          actualizarEstadoSync("☁️ Catálogo inicial cargado y sincronizado con la nube.");
+        }
+      } catch (err) {
+        console.warn("Fallo en sincronización GET:", err);
+        actualizarEstadoSync("💾 Modo local activo (revisa conexión o clave de nube).");
+      }
+    }
+
+    async function sincronizarNubePut() {
+      if (!CLOUD_CONFIG.enabled || !CLOUD_CONFIG.binId || !CLOUD_CONFIG.masterKey) return;
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${CLOUD_CONFIG.binId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': CLOUD_CONFIG.masterKey
+          },
+          body: JSON.stringify({ productos })
+        });
+        if (!res.ok) throw new Error('Error al guardar en nube');
+        actualizarEstadoSync("☁️ Cambios guardados y sincronizados en la nube.");
+      } catch (err) {
+        console.warn("Fallo en sincronización PUT:", err);
+        actualizarEstadoSync("💾 Guardado localmente (revisar conexión o tamaño de imagen en la nube).");
+      }
+    }
+
+    async function guardarEstado() {
+      guardarProductosLocales();
+      await sincronizarNubePut();
+    }
+
+    async function restablecerCatalogo() {
       localStorage.removeItem(STORAGE_KEY);
       productos = productosIniciales.map(p => ({ ...p }));
       renderizar();
+      await guardarEstado();
     }
 
     function normalizarTelefonoColombia(rawTel) {
@@ -649,13 +755,32 @@
       lector.readAsDataURL(archivo);
     }
 
+    function actualizarBusqueda(valor) {
+      textoBusqueda = String(valor || '').trim().toLowerCase();
+      renderizar();
+    }
+
     function renderizar() {
       const contenedor = document.getElementById('lista-productos');
       contenedor.innerHTML = '';
 
-      const filtrados = categoriaActual === 'todos'
-        ? productos
-        : productos.filter(p => p.categoria === categoriaActual);
+      const filtrados = productos.filter(p => {
+        const coincideCategoria = categoriaActual === 'todos' || p.categoria === categoriaActual;
+        const coincideTexto = !textoBusqueda ||
+          String(p.nombre || '').toLowerCase().includes(textoBusqueda) ||
+          String(p.productor || '').toLowerCase().includes(textoBusqueda) ||
+          String(p.categoria || '').toLowerCase().includes(textoBusqueda);
+        return coincideCategoria && coincideTexto;
+      });
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = `
+          <div class="mensaje-vacio">
+            No encontramos cosechas con ese filtro o búsqueda. Prueba con otra palabra o selecciona <strong>Todos</strong>.
+          </div>
+        `;
+        return;
+      }
 
       filtrados.forEach(prod => {
         const agotado = prod.stock <= 0;
@@ -693,7 +818,7 @@
       renderizar();
     }
 
-    function reservar(id) {
+    async function reservar(id) {
       const prod = productos.find(p => p.id === id);
       if (!prod || prod.stock <= 0) return;
 
@@ -704,8 +829,8 @@
       }
 
       prod.stock -= 1;
-      guardarProductos();
       renderizar();
+      await guardarEstado();
 
       const mensaje = encodeURIComponent(
         `Hola ${prod.productor}, vi tu cosecha de "${prod.nombre}" (${prod.unidad || 'unidad'} a $${Number(prod.precio).toLocaleString('es-CO')} COP) en AgriMarket y quiero reservar 1 unidad.`
@@ -713,7 +838,7 @@
       window.open(`https://wa.me/${numeroDestino}?text=${mensaje}`, '_blank', 'noopener,noreferrer');
     }
 
-    function agregarProducto(e) {
+    async function agregarProducto(e) {
       e.preventDefault();
       const telNormalizado = normalizarTelefonoColombia(document.getElementById('whatsapp').value);
       if (telNormalizado.length < 10) {
@@ -738,17 +863,18 @@
       };
 
       productos.unshift(nuevo);
-      guardarProductos();
+      renderizar();
+      await guardarEstado();
 
       e.target.reset();
       imagenSeleccionadaDataUrl = "";
       document.getElementById('preview-box').style.display = 'none';
 
-      renderizar();
       alert("¡Cosecha publicada correctamente en el catálogo con tu WhatsApp e imagen!");
     }
 
     renderizar();
+    sincronizarNubeGet();
   </script>
 </body>
 </html>
