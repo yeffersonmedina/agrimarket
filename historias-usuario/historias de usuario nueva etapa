@@ -1,0 +1,52 @@
+HU-01 Filtrado por categoría 
+
+Erica Bernal, 31 años, Mosquera, Consumidor
+  "Como compradora local, quiero filtrar las cosechas por categoría; Todos, Tubérculos, Hortalizas y Frutas. para encontrar rápidamente el tipo de alimento que necesito."
+
+Criterios de aceptación: Al pulsar una categoría, se muestran solo los productos correspondientes y el botón activo cambia de estado visual.
+
+
+HU-02 Búsqueda en tiempo real
+
+Andres Beltran, 19 años, Funza, consumidor
+  "Como comprador, quiero buscar cosechas escribiendo el nombre del producto, finca o municipio, para ubicar ofertas específicas en mi zona sin revisar todo el catálogo."
+  
+
+Criterios de aceptación: El catálogo se actualiza mientras se escribe y muestra un mensaje orientador si no hay coincidencias.
+
+
+HU-03 Publicación de cosecha con WhatsApp y foto 
+
+Alvaro Gonzalez, 53 años, Madrid, productor
+  "Como pequeño productor, quiero registrar mi cosecha sin tantos pasos, quiero que las personas vean mi producto y tengan claro como contactarme sin intermediarios."
+
+Criterios de aceptación: Valida el número de WhatsApp, comprime la imagen para carga ágil y agrega la cosecha al catálogo.
+
+
+HU-04 reserva directa y control de inventario
+
+Ana Albarracin, 25 años, Mosquera, consumidor
+  "Como compradora, quiero reservar una unidad por WhatsApp, para coordinar la compra y no me digan que por un error hubo una sobreventa dejandome sin el producto".
+
+Criterios de aceptación: Descuenta 1 unidad al reservar, abre wa.me con el número del productor y mensaje prellenado, y marca "Agotado" al llegar a 0.
+
+
+HU-05 Sincronización entre dispositivos 
+
+Kennedy Medina, 55 años, Mosquera
+  "Como productor o comprador puedo usar un computador o un celular, quiero que los cambios en el catálogo y el inventario se sincronicen entre dispositivos, para trabajar con información coherente en distintos
+  equipos y la informacion que se ingresa este siempre al dia. "
+
+Criterios de aceptación: Al publicar o reservar en un dispositivo, el cambio se guarda en la nube y aparece en el otro dispositivo al consultar/recargar.
+
+
+
+
+
+
+
+
+
+
+
+  
